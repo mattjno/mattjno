@@ -11,6 +11,7 @@ Site portfolio de photographie sportive de Matthieu Jauneau (marque MATTJNO, mat
 - Pas de légendes sous les photos (choix de Matthieu, comme konradborzy.com).
 - `public/site.json` et `scripts/generate-manifests.mjs` ne servent plus au site (outils de prototype seulement). L'Action `update-manifest` est supprimée ; ses secrets R2 GitHub (lecture seule) peuvent être retirés.
 - Formulaire de contact : `app/api/contact/route.js` (envoi via Resend).
+- Mesure d'audience : Vercel Web Analytics, script `/_vercel/insights/script.js` dans `app/layout.js` (anonyme, sans cookie, sans dépendance). Historique limité à 31 jours (offre Hobby). Ajoutée le 01/12/2026.
 - Déploiement : projet Vercel `mattjno` (équipe `mattjnos-projects`), relié à ce dépôt. Chaque push sur `main` part en production. Chaque push sur une autre branche crée une URL de prévisualisation.
 
 ## Façon de travailler
