@@ -138,7 +138,7 @@ function Opener({ ch, count, passage }) {
           {ch.slides.map((p, i) => (
             <div className={`ch-slide${i === 0 ? " is-on" : ""}`} key={p.src} aria-hidden={i > 0 ? "true" : undefined}>
               <div className="pf-fill" style={{ transformOrigin: `${p.fx ?? 50}% ${p.fy ?? 50}%` }}>
-                <Pic p={p} sizes="100vw" quality={82} focal alt={i === 0 ? `${ch.full ?? ch.name}, photo d'ouverture` : ""} />
+                <Pic p={p} sizes="100vw" quality={80} focal alt={i === 0 ? `${ch.full ?? ch.name}, photo d'ouverture` : ""} />
               </div>
             </div>
           ))}
@@ -179,7 +179,7 @@ function Tile({ g, k, x, pre, ...f }) {
   const cls = `${pre}-item${s > 1 && !feature ? " is-wide" : ""}${full ? " is-full" : ""}${feature ? " mo-feature" : ""}`;
   return (
     <figure className={cls} style={s > 1 && !feature ? { "--s": s, "--r": ratio(p) } : undefined}>
-      <Frame g={g} k={k} p={p} sizes={sizes} quality={feature ? 85 : 80} className={`${pre}-frame`} {...f} />
+      <Frame g={g} k={k} p={p} sizes={sizes} className={`${pre}-frame`} {...f} />
     </figure>
   );
 }
@@ -653,7 +653,7 @@ export default function Portfolio({ hero: HERO, chapters: CHAPTERS }) {
             {HERO.map((p, i) => (
               <div key={p.src} className={`p-hero__slide${i === slide ? " is-active" : ""}`} data-boot={i === 0 ? "" : undefined}>
                 <div className="p-hero__img p-fill" style={{ transformOrigin: `${p.fx ?? 50}% ${p.fy ?? 50}%` }}>
-                  <Pic p={p} sizes="100vw" priority={i === 0} quality={82} focal alt="Photographie de sport par MATT.JNO" />
+                  <Pic p={p} sizes="100vw" priority={i === 0} quality={80} focal alt="Photographie de sport par MATT.JNO" />
                 </div>
               </div>
             ))}
