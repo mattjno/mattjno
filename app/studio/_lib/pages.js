@@ -45,7 +45,7 @@ const CORPS = `<div class="mj">
           <li>Le sport qui marche le mieux : <b data-draw="f-sport">—</b>, <b data-draw="f-sportv">—</b> vues pour une publication médiane.</li>
           <li><b data-draw="f-nf">—</b> de tes vues (90 jours) viennent de gens qui ne te suivent pas.</li>
           <li>Tes publications ont <b data-draw="f-sv">—</b> enregistrements au total pour <b data-draw="f-n">—</b> publications : le levier le moins exploité. Voir Tendances.</li>
-          <li>Tes abonnés sont le plus actifs vers <b data-draw="f-h">—</b> h.</li>
+          <li id="fait-heures">Tes abonnés sont le plus actifs vers <b data-draw="f-h">—</b> h.</li>
           <li>L’album le plus vu sur 30 jours : <b data-draw="f-al">—</b>, <b data-draw="f-alv">—</b> visiteurs uniques.</li>
         </ul>
       </div>
@@ -80,8 +80,8 @@ const CORPS = `<div class="mj">
     </div>
     <div class="mj-card" id="ig-tous">
       <h2>Toutes les publications, par vues</h2>
-      <div class="mj-scroll"><table class="mj-table"><thead><tr><th>Publication</th><th>Date</th><th>Vues</th><th>Non abonnés</th><th>J’aime</th><th>Comm.</th><th>Enreg.</th><th>Abonnés</th></tr></thead><tbody data-draw="tb-posts"></tbody></table></div>
-      <p class="mj-note">La publication en collaboration avec les Français Volants (27 novembre) n’a pas de statistiques de ton côté : elles sont chez le club.</p>
+      <div class="mj-scroll"><table class="mj-table"><thead><tr><th>Publication</th><th>Date</th><th>Vues</th><th>J’aime</th><th>Comm.</th><th>Partages</th><th>Enreg.</th><th>Abonnés</th></tr></thead><tbody data-draw="tb-posts"></tbody></table></div>
+      <p class="mj-note">Une publication en collaboration publiée par un club n’apparaît pas ici : ses statistiques sont chez lui.</p>
     </div>
   </section>
 

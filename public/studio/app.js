@@ -21,7 +21,9 @@ async function direct(frais){const etat=document.getElementById('ig-etat'),b=doc
   if(r.s===401){location.reload();return}
   if(r.s===503){etat.textContent='Instagram : relevé importé. Le direct arrive quand la clé Instagram est posée.';return}
   if(r.s!==200||!r.d.jeux){etat.textContent='Instagram ne répond pas : relevé importé affiché. '+(r.d.erreur||'');b.hidden=false;return}
-  ['ig_compte','ig_posts','ig_heures'].forEach(k=>{if(!(k in IG_IMPORT))IG_IMPORT[k]=DATA[k];if(r.d.jeux[k])DATA[k]=r.d.jeux[k]});
+  // Direct seul : tout Instagram vient de l'API. Heures cachées si Instagram ne les fournit pas.
+  ['ig_compte','ig_posts','ig_heures'].forEach(k=>{if(!(k in IG_IMPORT))IG_IMPORT[k]=DATA[k];DATA[k]=r.d.jeux[k]||null});
+  $$('#ig-heures,#fait-heures',e=>{e.hidden=!DATA.ig_heures});
   // Sport ou titre que la légende n'a pas permis de trouver : repris du relevé importé, même jour
   const avant=IG_IMPORT.ig_posts||[];DATA.ig_posts=DATA.ig_posts.map(p=>{if(p.sport!=='Autre')return p;const v=avant.find(x=>x.date===p.date);return v?{...p,sport:v.sport,titre:p.titre.startsWith('Publication du')?v.titre:p.titre}:p});
   const h=new Date(r.d.maj).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -82,7 +84,7 @@ dash.draw('ig-heures',el=>{const g=dash.data('ig_heures');if(attente(el,g))retur
 const corps=(name,id,key,cols,tri)=>dash.draw(name,el=>{const g=dash.data(id);if(g.status!=='ok'||!g.data){el.replaceChildren();return}const rows=tri?g.data.slice().sort(tri):g.data;el.replaceChildren(...rows.map(r=>{const tr=$('tr');cols.forEach(([k,f])=>{const td=$('td');if(k===cols[0][0]&&r.sport&&SP.includes(r.sport)){const d=$('i','mj-dot');d.style.background=col(r.sport);td.append(d)}const v=(f||nf)(r[k]);if(k===cols[0][0]&&r.lien&&/^https:\/\/(www\.)?instagram\.com\//.test(r.lien)){const l=$('a','',v);l.href=r.lien;l.target='_blank';l.rel='noopener noreferrer';td.append(l)}else td.append(v);tr.append(td)});return tr}))});
 corps('tb-sport','ig_sport','sport',[['sport',String],['posts'],['mediane'],['interactions'],['abonnes']]);
 corps('tb-format','ig_format','format',[['format',String],['posts'],['mediane'],['interactions'],['abonnes']]);
-corps('tb-posts','ig_posts','id',[['titre',String],['date',d=>jourFr(d,{day:'numeric',month:'short'})],['vues'],['non_abonnes',v=>v==null?'—':nf(v)+' %'],['jaime'],['commentaires'],['enregistrements'],['abonnes_gagnes']],(a,b)=>b.vues-a.vues);
+corps('tb-posts','ig_posts','id',[['titre',String],['date',d=>jourFr(d,{day:'numeric',month:'short'})],['vues'],['jaime'],['commentaires'],['partages'],['enregistrements'],['abonnes_gagnes']],(a,b)=>b.vues-a.vues);
 $$('[data-per]',b=>b.addEventListener('click',()=>{$$('[data-per]',x=>x.classList.toggle('is-on',x===b));dash.setParams({periode:Number(b.dataset.per)})}));
 
 /* --- Tendances --- */
