@@ -53,12 +53,12 @@ const CORPS = `<div class="mj">
   </section>
 
   <section class="mj-sec" id="instagram" hidden>
-    <div class="mj-seg" role="group" aria-label="Période">
+    <div class="mj-ig-tete"><div class="mj-seg" role="group" aria-label="Période">
       <button data-per="7">7 jours</button><button data-per="30" class="is-on">30 jours</button><button data-per="90">90 jours</button>
-    </div>
+    </div><p class="mj-note" id="ig-etat"></p><button class="mj-btn" id="ig-frais" hidden>Actualiser</button></div>
     <div class="mj-tiles" data-draw="ig-tuiles">—</div>
     <div class="mj-card" id="ig-chrono">
-      <h2>Vues de chaque publication en 2026</h2>
+      <h2>Vues de chaque publication, 12 derniers mois</h2>
       <div class="mj-legend" data-draw="legende">—</div>
       <div class="mj-chart" data-draw="ig-chrono"></div>
     </div>

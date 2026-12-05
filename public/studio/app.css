@@ -94,6 +94,8 @@ label.mj-btn{font-size:inherit}
 @media (max-width:520px){.mj-tab{padding:8px 7px}.mj-m{grid-template-columns:44px minmax(0,1fr)}.mj-m .mj-st{grid-column:2;justify-self:start}}
 @media print{.mj-tabs,.mj-filters,.mj-st{display:none}.mj-sec+.mj-sec{break-before:page}}
 .mj-chart svg{overflow:visible}
+.mj-ig-tete{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.mj-ig-tete .mj-note{flex:1 1 220px}
 label.mj-btn:has(:focus-visible){outline:2px solid #fff;outline-offset:2px}
 /* Téléphone : la barre d'onglets passe en bas, sous le pouce */
 @media (max-width:700px){

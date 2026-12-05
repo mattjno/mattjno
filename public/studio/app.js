@@ -14,7 +14,19 @@ async function charger(){const [a,b]=await Promise.all([api('donnees'),api('choi
   if(!a.ok||!b.ok){dire('Les données n’ont pas pu être chargées : '+(a.erreur||b.erreur));return}
   DATA.mes_matchs=Object.entries(b.d).map(([id,etat])=>({id,etat}));
   if(a.d.jeux){Object.assign(DATA,a.d.jeux);document.getElementById('maj').textContent='Relevé du '+new Date(a.d.maj.slice(0,10)+'T12:00:00Z').toLocaleDateString('fr-FR',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});dire('')}else dire('Aucun relevé pour l’instant : importe le fichier de données.');
-  dash.tout()}
+  dash.tout();direct()}
+const IG_IMPORT={};
+async function direct(frais){const etat=document.getElementById('ig-etat'),b=document.getElementById('ig-frais');etat.textContent=frais?'Actualisation…':'';
+  const r=await fetch('/studio/api/instagram'+(frais?'?frais=1':'')).then(async x=>({s:x.status,d:await x.json().catch(()=>({}))})).catch(()=>({s:0,d:{}}));
+  if(r.s===401){location.reload();return}
+  if(r.s===503){etat.textContent='Instagram : relevé importé. Le direct arrive quand la clé Instagram est posée.';return}
+  if(r.s!==200||!r.d.jeux){etat.textContent='Instagram ne répond pas : relevé importé affiché. '+(r.d.erreur||'');b.hidden=false;return}
+  ['ig_compte','ig_posts','ig_heures'].forEach(k=>{if(!(k in IG_IMPORT))IG_IMPORT[k]=DATA[k];if(r.d.jeux[k])DATA[k]=r.d.jeux[k]});
+  // Sport ou titre que la légende n'a pas permis de trouver : repris du relevé importé, même jour
+  const avant=IG_IMPORT.ig_posts||[];DATA.ig_posts=DATA.ig_posts.map(p=>{if(p.sport!=='Autre')return p;const v=avant.find(x=>x.date===p.date);return v?{...p,sport:v.sport,titre:p.titre.startsWith('Publication du')?v.titre:p.titre}:p});
+  const h=new Date(r.d.maj).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  etat.textContent=`Instagram en direct${r.d.compte?' (@'+r.d.compte+')':''}, relevé du ${h}.${r.d.alerte?' '+r.d.alerte:''}`;b.hidden=false;dash.tout()}
+document.getElementById('ig-frais').addEventListener('click',()=>direct(true));
 document.getElementById('import').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch{dire('Ce fichier n’est pas lisible.');return}dire('Import en cours…');const r=await api('donnees',j);if(r.ok)await charger();else dire(r.erreur)});
 const SP=['Football','Basket','Handball','Hockey','Football US'];
 const col=s=>{const i=SP.indexOf(s);return i<0?'var(--cds-chart-muted)':dash.colors[i]};
@@ -26,9 +38,9 @@ const jourFr=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString('fr-FR',{timeZon
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const $$=(q,f)=>document.querySelectorAll(q).forEach(f);
 /* --- calculs --- */
-dash.calc('ig_sport',{title:'Instagram par sport',description:'Médiane des vues et des interactions, total des abonnés gagnés, publications de 2026',inputs:['ig_posts'],fn:(posts)=>{const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)};const g={};posts.forEach(p=>(g[p.sport]=g[p.sport]||[]).push(p));return Object.entries(g).map(([sport,l])=>({sport,posts:l.length,mediane:med(l.map(p=>p.vues)),interactions:med(l.map(p=>p.interactions)),abonnes:l.reduce((s,p)=>s+p.abonnes_gagnes,0)})).sort((a,b)=>b.mediane-a.mediane)}});
-dash.calc('ig_format',{title:'Instagram par format',description:'Médiane des vues et des interactions, total des abonnés gagnés, publications de 2026',inputs:['ig_posts'],fn:(posts)=>{const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)};const g={};posts.forEach(p=>(g[p.format]=g[p.format]||[]).push(p));return Object.entries(g).map(([format,l])=>({format,posts:l.length,mediane:med(l.map(p=>p.vues)),interactions:med(l.map(p=>p.interactions)),abonnes:l.reduce((s,p)=>s+p.abonnes_gagnes,0)})).sort((a,b)=>b.mediane-a.mediane)}});
-dash.calc('ig_total',{title:'Enregistrements 2026',description:'Nombre de publications et somme des enregistrements',inputs:['ig_posts'],fn:(posts)=>[{posts:posts.length,enregistrements:posts.reduce((s,p)=>s+p.enregistrements,0)}]});
+dash.calc('ig_sport',{title:'Instagram par sport',description:'Médiane des vues et des interactions, total des abonnés gagnés, publications des 12 derniers mois',inputs:['ig_posts'],fn:(posts)=>{const med=a=>{const s=a.filter(x=>x!=null).sort((x,y)=>x-y),m=s.length>>1;return !s.length?null:s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)};const g={};posts.forEach(p=>(g[p.sport]=g[p.sport]||[]).push(p));return Object.entries(g).map(([sport,l])=>({sport,posts:l.length,mediane:med(l.map(p=>p.vues)),interactions:med(l.map(p=>p.interactions)),abonnes:l.reduce((s,p)=>s+(p.abonnes_gagnes||0),0)})).sort((a,b)=>b.mediane-a.mediane)}});
+dash.calc('ig_format',{title:'Instagram par format',description:'Médiane des vues et des interactions, total des abonnés gagnés, publications des 12 derniers mois',inputs:['ig_posts'],fn:(posts)=>{const med=a=>{const s=a.filter(x=>x!=null).sort((x,y)=>x-y),m=s.length>>1;return !s.length?null:s.length%2?s[m]:Math.round((s[m-1]+s[m])/2)};const g={};posts.forEach(p=>(g[p.format]=g[p.format]||[]).push(p));return Object.entries(g).map(([format,l])=>({format,posts:l.length,mediane:med(l.map(p=>p.vues)),interactions:med(l.map(p=>p.interactions)),abonnes:l.reduce((s,p)=>s+(p.abonnes_gagnes||0),0)})).sort((a,b)=>b.mediane-a.mediane)}});
+dash.calc('ig_total',{title:'Enregistrements, 12 mois',description:'Nombre de publications et somme des enregistrements',inputs:['ig_posts'],fn:(posts)=>[{posts:posts.length,enregistrements:posts.reduce((s,p)=>s+(p.enregistrements||0),0)}]});
 dash.calc('ig_pic',{title:'Heure de pointe',description:'Heure où le plus d’abonnés sont actifs, heure de Paris',inputs:['ig_heures'],fn:(heures)=>heures.slice().sort((a,b)=>b.abonnes_actifs-a.abonnes_actifs).slice(0,1)});
 dash.calc('kd_total',{title:'Total des albums de match',description:'Somme des vues des liens, hors albums privés',inputs:['kd_liens'],fn:(liens)=>{const l=liens.filter(x=>x.sport!=='Privé'),s=k=>l.reduce((t,x)=>t+x[k],0);return [{vues30:s('vues30'),vues90:s('vues90'),vues180:s('vues180')}]}});
 dash.calc('kd_top',{title:'Album le plus vu',description:'Album de match le plus vu sur 30 jours',inputs:['kd_liens'],fn:(liens)=>liens.filter(x=>x.sport!=='Privé').sort((a,b)=>b.vues30-a.vues30).slice(0,1)});
@@ -63,14 +75,14 @@ dash.draw('legende',el=>el.replaceChildren(...SP.map(s=>{const l=$('span');const
 
 /* --- Instagram --- */
 dash.draw('ig-tuiles',el=>{const g=dash.data('ig_compte');if(attente(el,g))return;const per=dash.params().periode||30;
-  const T=[['vues','Vues'],['spectateurs','Personnes touchées'],['part_non_abonnes','Vues de non-abonnés'],['interactions','Interactions'],['visites_profil','Visites du profil'],['clics_lien','Clics vers le site']];
+  const T=[['vues','Vues'],['spectateurs','Personnes touchées'],['part_non_abonnes','Vues de non-abonnés'],['interactions','Interactions'],['comptes_engages','Comptes engagés'],['clics_lien','Clics vers le site']];
   const r=g.data.find(x=>x.periode===per)||{};el.replaceChildren(...T.map(([k,l])=>{const c=$('div','mj-card mj-tile');c.append($('small','',l));const b=$('b','',k==='part_non_abonnes'?nf(r[k])+' %':nf(r[k]));c.append(b);return c}))});
 dash.draw('ig-chrono',el=>{const g=dash.data('ig_posts');if(attente(el,g))return;const rows=g.data.slice().sort((a,b)=>a.date<b.date?-1:1);colonnes(el,rows,{x:r=>r.id,y:r=>r.vues,lab:r=>jourFr(r.date,{day:'numeric',month:'short'}),tick:56,color:r=>col(r.sport),aria:'Vues de chaque publication Instagram de 2026, par date et par sport',lines:r=>[`${nf(r.vues)} vues`,r.titre,`${r.sport}, ${r.format.toLowerCase()}, ${jourFr(r.date)}`,`${r.jaime} j’aime, ${r.enregistrements} enregistrements, +${r.abonnes_gagnes} abonnés`]})});
 dash.draw('ig-heures',el=>{const g=dash.data('ig_heures');if(attente(el,g))return;const rows=g.data.slice().sort((a,b)=>a.heure-b.heure);colonnes(el,rows,{x:r=>r.heure,y:r=>r.abonnes_actifs,lab:r=>r.heure+' h',tick:34,color:()=>dash.colors[0],aria:'Abonnés actifs selon l’heure de Paris',lines:r=>[`${nf(r.abonnes_actifs)} abonnés actifs`,`vers ${r.heure} h, heure de Paris`]})});
-const corps=(name,id,key,cols,tri)=>dash.draw(name,el=>{const g=dash.data(id);if(g.status!=='ok'||!g.data){el.replaceChildren();return}const rows=tri?g.data.slice().sort(tri):g.data;el.replaceChildren(...rows.map(r=>{const tr=$('tr');cols.forEach(([k,f])=>{const td=$('td');if(k===cols[0][0]&&r.sport&&SP.includes(r.sport)){const d=$('i','mj-dot');d.style.background=col(r.sport);td.append(d)}td.append((f||nf)(r[k]));tr.append(td)});return tr}))});
+const corps=(name,id,key,cols,tri)=>dash.draw(name,el=>{const g=dash.data(id);if(g.status!=='ok'||!g.data){el.replaceChildren();return}const rows=tri?g.data.slice().sort(tri):g.data;el.replaceChildren(...rows.map(r=>{const tr=$('tr');cols.forEach(([k,f])=>{const td=$('td');if(k===cols[0][0]&&r.sport&&SP.includes(r.sport)){const d=$('i','mj-dot');d.style.background=col(r.sport);td.append(d)}const v=(f||nf)(r[k]);if(k===cols[0][0]&&r.lien&&/^https:\/\/(www\.)?instagram\.com\//.test(r.lien)){const l=$('a','',v);l.href=r.lien;l.target='_blank';l.rel='noopener noreferrer';td.append(l)}else td.append(v);tr.append(td)});return tr}))});
 corps('tb-sport','ig_sport','sport',[['sport',String],['posts'],['mediane'],['interactions'],['abonnes']]);
 corps('tb-format','ig_format','format',[['format',String],['posts'],['mediane'],['interactions'],['abonnes']]);
-corps('tb-posts','ig_posts','id',[['titre',String],['date',d=>jourFr(d,{day:'numeric',month:'short'})],['vues'],['non_abonnes',v=>nf(v)+' %'],['jaime'],['commentaires'],['enregistrements'],['abonnes_gagnes']],(a,b)=>b.vues-a.vues);
+corps('tb-posts','ig_posts','id',[['titre',String],['date',d=>jourFr(d,{day:'numeric',month:'short'})],['vues'],['non_abonnes',v=>v==null?'—':nf(v)+' %'],['jaime'],['commentaires'],['enregistrements'],['abonnes_gagnes']],(a,b)=>b.vues-a.vues);
 $$('[data-per]',b=>b.addEventListener('click',()=>{$$('[data-per]',x=>x.classList.toggle('is-on',x===b));dash.setParams({periode:Number(b.dataset.per)})}));
 
 /* --- Tendances --- */
