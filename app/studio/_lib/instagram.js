@@ -221,6 +221,7 @@ async function publications(jeton) {
         commentaires: ins.comments ?? m.comments_count ?? null,
         enregistrements: ins.saved ?? null,
         partages: ins.shares ?? null,
+        touches: ins.reach ?? null,
         abonnes_gagnes: ins.follows ?? null,
       };
     }))));

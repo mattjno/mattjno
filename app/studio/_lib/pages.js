@@ -42,6 +42,7 @@ const CORPS = `<div class="mj">
       <div class="mj-card" id="a-retenir">
         <h2>À retenir</h2>
         <ul class="mj-facts">
+          <li>Ton post le plus viral : <b data-draw="f-viral">—</b>.</li>
           <li>Le sport qui marche le mieux : <b data-draw="f-sport">—</b>, <b data-draw="f-sportv">—</b> vues pour une publication médiane.</li>
           <li><b data-draw="f-nf">—</b> de tes vues (90 jours) viennent de gens qui ne te suivent pas.</li>
           <li>Tes publications ont <b data-draw="f-sv">—</b> enregistrements au total pour <b data-draw="f-n">—</b> publications : le levier le moins exploité. Voir Tendances.</li>
@@ -57,6 +58,11 @@ const CORPS = `<div class="mj">
       <button data-per="7">7 jours</button><button data-per="30" class="is-on">30 jours</button><button data-per="90">90 jours</button>
     </div><p class="mj-note" id="ig-etat"></p><button class="mj-btn" id="ig-frais" hidden>Actualiser</button></div>
     <div class="mj-tiles" data-draw="ig-tuiles">—</div>
+    <div class="mj-card" id="ig-viraux">
+      <h2>Tes posts viraux</h2>
+      <div class="mj-list" data-draw="viraux">—</div>
+      <p class="mj-note">Viral : au moins 3 fois les vues de ta publication médiane des 12 derniers mois, ou plus de personnes touchées que tu n’as d’abonnés. Le taux de partage (partages ÷ personnes touchées) montre ce qui a fait circuler le post.</p>
+    </div>
     <div class="mj-card" id="ig-chrono">
       <h2>Vues de chaque publication, 12 derniers mois</h2>
       <div class="mj-legend" data-draw="legende">—</div>
